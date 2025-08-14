@@ -1,3 +1,6 @@
+import type React from "react";
+import { useReducer, useState } from "react";
+
 type Todo = {
   id: number;
   text: string;
@@ -15,7 +18,7 @@ const initialState: State = {
   todos: [],
 };
 
-const todoReducer = (state: State, action: Action) => {
+const todoReducer = (state: State, action: Action): State => {
   switch (action.type) {
     case "ADD_TODO": {
       const newTodo: Todo = {
@@ -30,7 +33,7 @@ const todoReducer = (state: State, action: Action) => {
       };
 
     default:
-      break;
+      return state;
   }
 };
 
@@ -41,3 +44,49 @@ const emojiMap: { [key: string]: string } = {
   play: "🎮",
   read: "📚",
 };
+
+const TodoList: React.FC = () => {
+  const [state, dispatch] = useReducer(todoReducer, initialState);
+  const [todoText, setTodoText] = useState("");
+
+  const handleAddTodo = () => {
+    const mappedText = emojiMap[todoText.toLowerCase()] || todoText;
+
+    if (mappedText.trim()) {
+      dispatch({ type: "ADD_TODO", payload: mappedText });
+      setTodoText("");
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      handleAddTodo();
+    }
+  };
+
+  return (
+    <div>
+      <em>MAde with useReducer</em>
+      <h1>Emoji TODO list</h1>
+      <input
+        type="text"
+        value={todoText}
+        onChange={(e) => setTodoText(e.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder="Type a todo (e.g., eat, sleep, code)"
+      />
+      <ul>
+        {state.todos.map((todo) => (
+          <li 
+            key={todo.id}
+            onClick={() => dispatch({ type: "REMOVE_TODO", payload: todo.id })}
+          >
+            {todo.text}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+export default TodoList;
